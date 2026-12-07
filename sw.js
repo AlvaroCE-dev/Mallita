@@ -1,9 +1,9 @@
 /* Mallita: permite abrir la página sin internet y la vuelve instalable.
    - La página (index.html) y el asistente: primero la red; si no hay, la copia guardada.
-   - Las mallas (planes/*.json): se muestran al instante desde la copia y se actualizan por detrás.
+   - Las mallas (mallas.json o planes/*.json): se muestran al instante desde la copia y se actualizan por detrás.
    - Nada de otros sitios (fuentes, pdf.js, servidores de Cloudflare) se guarda aquí. */
-const CACHE = 'mallita-26045e48d1';
-const BASE = ['./', 'index.html', 'manifest.webmanifest', 'favicon-32.png', 'icon-192.png', 'planes/index.json', 'planes/up-comun.json'];
+const CACHE = 'mallita-cb9ef8f107';
+const BASE = ['./', 'index.html', 'mallas.json', 'manifest.webmanifest', 'favicon-32.png', 'icon-192.png', 'planes/index.json', 'planes/up-comun.json'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(BASE.map(u => c.add(u).catch(() => null)))).then(() => self.skipWaiting()));
 });
@@ -13,7 +13,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const r = e.request, u = new URL(r.url);
   if (r.method !== 'GET' || u.origin !== location.origin) return;
-  if (u.pathname.includes('/planes/')) {
+  if (u.pathname.includes('/planes/') || u.pathname.endsWith('/mallas.json')) {
     e.respondWith(caches.open(CACHE).then(async c => {
       const hit = await c.match(r);
       const net = fetch(r).then(res => { if (res.ok) c.put(r, res.clone()); return res; }).catch(() => hit);

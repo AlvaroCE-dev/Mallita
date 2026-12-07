@@ -174,6 +174,8 @@ details>summary{cursor:pointer}
   section.group button{display:none!important}
   .headline{font-size:20px!important}
 }
+.mas .mas-c{margin:0}.mas-b{white-space:nowrap;font-weight:600}.mas-x{margin-top:6px;line-height:1.5}
+.mas+.mas,.mas+p,p+.mas{margin-top:8px}.egmas{margin-top:2px;padding-left:34px}
 .priv-l{margin:0;padding-left:18px;display:grid;gap:8px}.priv-l li{line-height:1.45}
 .vm{display:block;min-width:0;max-width:100%}.vm .vm-t{margin:0}.vm-b{display:none}
 @media (max-width:640px){.vm{display:flex;align-items:baseline;gap:8px}.vm:not(.on) .vm-t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}.vm.on{display:block}.vm-b{display:inline;flex:none;font-size:13px}}
@@ -854,7 +856,13 @@ body.touring main{padding-bottom:70vh}
 @media (max-width:640px) and (prefers-reduced-motion:reduce){.bmore{animation:none}}
 </style></head><body><script>(function(){
 var F={},URL_C="https://mi-malla-cuentas.alvarocondoriespinal.workers.dev",SES="mi-malla-up-sesion",LOC="malla-ie-usuarios";
-var of=window.fetch;window.fetch=function(u,o){var k=String(u).split("?")[0];if(F[k])return Promise.resolve(new Response(JSON.stringify(F[k]),{status:200,headers:{"Content-Type":"application/json"}}));return of?of(u,o):Promise.reject(new Error("sin red"));};
+var of=window.fetch;
+/* Las mallas vienen en un solo archivo, mallas.json (cada malla como texto, se lee solo la que se usa).
+   Si no está, se piden de la carpeta planes/ como antes. */
+var B=null;function bundle(){if(!B)B=(of?of("mallas.json",{cache:"no-cache"}):Promise.reject()).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});return B;}
+window.fetch=function(u,o){var k=String(u).split("?")[0];if(F[k])return Promise.resolve(new Response(JSON.stringify(F[k]),{status:200,headers:{"Content-Type":"application/json"}}));
+  if(/^planes\//.test(k))return bundle().then(function(m){if(m&&typeof m[k]==="string")return new Response(m[k],{status:200,headers:{"Content-Type":"application/json"}});return of(u,o);});
+  return of?of(u,o):Promise.reject(new Error("sin red"));};
 function leer(k){try{return JSON.parse(localStorage.getItem(k)||"null");}catch(e){return null;}}
 function poner(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
 async function api(ruta,cuerpo,token){
@@ -1132,6 +1140,10 @@ function planBanner(){
 let planMore=false;
 /* Celular: un texto largo se ve en una línea con «Ver más»; en computadora se ve completo. */
 const vmOn=new Set();
+/* Una línea con lo importante y «Ver más» para el detalle (en celular y computadora).
+   lab: texto del botón cuando no hay línea corta (p. ej. «Fuentes»). */
+function mas(k,corto,largo,cls,lab){if(!largo)return corto?`<p class="${cls||"small muted"}">${corto}</p>`:"";const on=vmOn.has(k);
+  return `<div class="mas ${cls||"small muted"}"><p class="mas-c">${corto?corto+" ":""}<button class="lnk mas-b" type="button" data-vm="${k}" aria-expanded="${on}">${on?"Ver menos":(lab||"Ver más")}</button></p><div class="mas-x"${on?"":" hidden"}>${largo}</div></div>`;}
 function vm(k,html,cls){return `<div class="vm${vmOn.has(k)?" on":""}"><p class="vm-t ${cls||""}">${html}</p><button class="lnk vm-b" type="button" data-vm="${k}" aria-expanded="${vmOn.has(k)}">${vmOn.has(k)?"Ver menos":"Ver más"}</button></div>`;}
 /* Avisos de arriba (Plan 2027, Física, traer avance): en celular solo uno a la vez, el más importante. */
 function avisos(){const l=[fisBanner(),planBanner(),traerBanner()].filter(Boolean);return matchMedia("(max-width:640px)").matches?(l[0]||""):l.join("");}
@@ -2500,7 +2512,7 @@ function verHome(set,cr){
   if(!VER)return "";
   const ok=COURSES.filter(x=>!S.st[x.id]&&verOf(x)&&canTake(x,set,cr));
   if(!ok.length)return "";
-  return `<section class="vhome"><h3><span class="vtag">Verano</span> ${esc(VER.periodo)}: puedes adelantar ${ok.length} ${ok.length===1?"curso":"cursos"}</h3><p class="small">${esc(ok.slice(0,4).map(label).join(", "))}${ok.length>4?" y más":""}. Máximo ${VERMAX()} cursos académicos y ${VEREFE()} experiencias formativas.</p><button class="lnk small" type="button" id="go-ver">Ver la oferta de verano</button></section>`;
+  return `<section class="vhome"><h3><span class="vtag">Verano</span> ${esc(VER.periodo)}: puedes adelantar ${ok.length} ${ok.length===1?"curso":"cursos"}</h3>${mas("ini-ver",`Máximo ${VERMAX()} cursos y ${VEREFE()} experiencias formativas.`,`${esc(ok.map(label).join(", "))}.`,"small")}<button class="lnk small" type="button" id="go-ver">Ver la oferta de verano</button></section>`;
 }
 function viewInicio(){
   const set=passed(),cr=credits().now,k=credits(),p=plan();
@@ -2519,8 +2531,8 @@ function viewInicio(){
     ${roadHTML(p)}
     <div class="chips"><span class="chip" style="--h:150"><b class="num">${k.a}</b> aprobados</span><span class="chip" style="--h:30"><b class="num">${k.c}</b> en curso</span><span class="chip" style="--h:212"><b class="num">${open.length}</b> cursos disponibles</span><span class="chip" style="--h:282"><b>${esc(p.end||"Listo")}</b> egreso</span></div></section>
   <div class="home"><section class="group"><div class="group-h">${k.a+k.c===0
-      ?`<h2>Para empezar</h2><span class="small muted">Estos cursos no piden requisitos: son los de tus primeros ciclos. Cuando te matricules, toca + o márcalos «Llevando». ¿Palabras nuevas? <button class="lnk" type="button" data-glos>Mira el glosario</button></span>`
-      :`<h2>Puedes llevarlos el próximo semestre</h2><span class="small muted">Primero los que abren más cursos. Cuenta como aprobado lo que estás llevando. <button class="lnk" type="button" data-gomalla="o">Verlos en la Malla</button></span>`}</div>
+      ?`<h2>Para empezar</h2>${mas("ini-empezar","Cursos sin requisitos para tu primer ciclo.","Son los de tus primeros ciclos. Cuando te matricules, toca + o márcalos «Llevando». ¿Palabras nuevas? <button class=\"lnk\" type=\"button\" data-glos>Mira el glosario</button>")}`
+      :`<h2>Puedes llevarlos el próximo semestre</h2>${mas("ini-prox","Primero los que abren más cursos.","Cuenta como aprobado lo que estás llevando. <button class=\"lnk\" type=\"button\" data-gomalla=\"o\">Verlos en la Malla</button>")}`}</div>
       ${cartHTML(p)}<div class="cards cards-cart">${open.map(x=>cardHTML(x,set,cr,true)).join("")||'<p class="empty">No hay cursos disponibles ahora. Mira qué falta abajo.</p>'}</div></section>
     <aside class="side">${verHome(set,cr)}<h3>Para egresar</h3>
       ${meter("Créditos",k.a,TOTAL,150,"malla")}
@@ -2792,7 +2804,7 @@ function viewPlan(){
   const nowC=COURSES.filter(x=>S.st[x.id]==="c"),nowE=EL().filter(e=>e.st==="c");
   const pinned=Object.keys(S.pin).length;
   const head=p.end
-    ?`<p class="headline">Terminarías en <span class="nw">${p.end}</span>, en ${dur}.</p><p class="muted">${cmp}Máximo ${p.lim} créditos por semestre.${semN} Supongo que todos los cursos se dictan en cada semestre y que apruebas lo que llevas.</p>`
+    ?`<p class="headline">Terminarías en <span class="nw">${p.end}</span>, en ${dur}.</p>${mas("proy-sup",`${cmp}Máximo ${p.lim} créditos por semestre.${semN.includes("por encima")?semN:""}`,`${semN.includes("por encima")?"":semN} Supongo que todos los cursos se dictan en cada semestre y que apruebas lo que llevas.`,"muted")}`
     :`<p class="headline">No te quedan cursos por proyectar.</p>`;
   const hoy=new Date().toLocaleDateString("es-PE",{day:"numeric",month:"long",year:"numeric"});
   return `<p class="print-only">${esc(S.nombre||"")} · ${esc(PLAN.carrera)}, ${esc(PLAN.nombrePlan||"")} · Proyección de Mallita del ${hoy}. Herramienta no oficial: confirma los requisitos antes de matricularte.</p>
@@ -3001,7 +3013,7 @@ function concCards(){
   const pick=all.filter(r=>r.sel||r.rec||r.st.total>0).sort((a,b)=>(b.sel-a.sel)||(b.rec-a.rec)||(b.st.total/b.st.min-a.st.total/a.st.min)||a.c.nombre.localeCompare(b.c.nombre));
   const r0=recDe();
   const head=`<h3>Para ti</h3><p class="small muted">Las que elegiste, las recomendadas en tu plan y las que ya tienen avance. Toca una para ver sus cursos.</p>`;
-  const foot=r0?`<p class="small muted">Recomendadas según: ${esc(r0.fuente)}</p>`:`<p class="small muted">El ${esc(PLAN.nombrePlan||"plan de estudios")} de ${esc(PLAN.carrera)} no recomienda concentraciones: puedes elegir cualquiera de las que aplican a tu carrera.</p>`;
+  const foot=r0?mas("cc-rec","",`Recomendadas según: ${esc(r0.fuente)}`,"small muted","Fuente de las recomendadas"):`<p class="small muted">El ${esc(PLAN.nombrePlan||"plan de estudios")} de ${esc(PLAN.carrera)} no recomienda concentraciones: puedes elegir cualquiera de las que aplican a tu carrera.</p>`;
   if(!pick.length)return `<section class="cfor-s">${head}<p class="empty small">Aún no tienes avance en ninguna. Explora por tema abajo.</p>${foot}</section>`;
   return `<section class="cfor-s">${head}<div class="cfor">${pick.map(({c,sel,st,rec})=>{const pv=Math.min(100,st.total/st.min*100);
     return `<button class="ccard${sel?" sel":""}" type="button" data-goconc="${esc(c.id)}" style="--h:${hueOf((c.cursos[0]||{}).dep)}">${sel||rec?`<span class="ctags">${sel?'<span class="eftag">Elegida</span>':""}${rec?'<span class="eftag rec">Recomendada en tu plan</span>':""}</span>`:""}<b>${esc(c.nombre)}</b>${c.variante?`<span class="small muted">${esc(c.variante)}</span>`:""}<span class="cbar big" aria-hidden="true"><i style="width:${pv}%"></i></span><span class="small"><span class="num">${st.total} de ${st.min} cr</span> · ${st.unreachable?"No alcanzable con tu malla":st.done?"Créditos cubiertos":`Faltan ${st.need} cr`}</span>${costTag(c,st,{ok:true})}</button>`;}).join("")}</div>${foot}</section>`;
@@ -3019,14 +3031,15 @@ function viewConc(){
   const rem=concRemaining(),elect=EL().reduce((a,e)=>a+(+e.cr||0),0),extra=Math.max(0,elect+rem-ELECT_REQ);
   const names=S.conc.map(id=>{const c=CONC&&CONC.concentraciones.find(x=>x.id===id);return c?c.nombre:id;});
   return `<section class="group"><p class="headline">${names.length?`Elegiste ${esc(names.join(" y "))}: te faltan ${rem} créditos.`:(k.a<r.minCreditos&&k.a+k.c<40?"Las concentraciones se eligen más adelante.":"Elige hasta 2 concentraciones y mira cuánto te falta.")}</p>
-    <p class="muted">${names.length?`Tus electivos sumarían ${elect+rem} créditos, ${extra?`${extra} por encima`:"dentro"} de los ${ELECT_REQ} que pide tu plan. La proyección ya los incluye. `:""}${k.a>=r.minCreditos?`Ya llegas a los ${r.minCreditos} créditos para inscribirte.`:`Para inscribirte te piden ${r.minCreditos} créditos aprobados hasta el periodo anterior: tienes ${k.a}, más tus Experiencias Formativas. Lo que llevas ahora cuenta recién al terminar el periodo.`} Puedes llevar sus cursos como electivos antes de llegar.</p>
+    <p class="muted">${names.length?`Tus electivos sumarían ${elect+rem} créditos, ${extra?`${extra} por encima`:"dentro"} de los ${ELECT_REQ} que pide tu plan. La proyección ya los incluye. `:""}${k.a>=r.minCreditos?`Ya llegas a los ${r.minCreditos} créditos para inscribirte.`:`Para inscribirte: ${r.minCreditos} créditos aprobados (tienes ${k.a}).`}</p>
+    ${k.a>=r.minCreditos?"":mas("cc-insc","",`Cuentan los aprobados hasta el periodo anterior, más tus Experiencias Formativas. Lo que llevas ahora cuenta recién al terminar el periodo. Puedes llevar sus cursos como electivos antes de llegar.`,"small muted")}
     <details class="cinfo"><summary>Cómo funciona la inscripción</summary><p class="small muted" style="max-width:75ch">Elegirla aquí es una simulación. La oficial se declara en el formulario de DAAR, en sus fechas, y pasa a ser parte de tu plan: si no la terminas, no egresas. Un curso no cuenta para dos concentraciones, y solo cuenta si ya la declaraste. Las normas de junio de 2026 hablan de una sola modificación, y las preguntas frecuentes de septiembre dicen que puedes cambiarla en esas fechas: confírmalo con pregrado@up.edu.pe.</p></details></section>
   ${concCards()}
   <h3 class="ctit">Explora por tema</h3>
-  <p class="small muted">Primero las que piden menos créditos. «Encaja en tus electivos» significa que lo que falta (más los requisitos que están fuera de tu malla) cabe en los ${ELECT_REQ} créditos electivos de tu plan; si no, ves cuántos créditos extra pediría. Es un cálculo aproximado.</p>
+  ${mas("cc-orden","Primero las que piden menos créditos.",`«Encaja en tus electivos» significa que lo que falta (más los requisitos que están fuera de tu malla) cabe en los ${ELECT_REQ} créditos electivos de tu plan; si no, ves cuántos créditos extra pediría. Es un cálculo aproximado.`,"small muted")}
   <label class="field">Buscar concentración o curso<input id="conc-q" autocomplete="off" placeholder="Por ejemplo: analítica, Lean, Python"></label>
   <div id="conc-out" class="concs">${concList("")}</div>
-  <p class="small muted">${esc((CONC&&CONC.fuente)||"")} Requisitos del cuadro de junio de 2026.</p>`;
+  ${mas("cc-fuente","",`${esc((CONC&&CONC.fuente)||"")} Requisitos del cuadro de junio de 2026.`,"small muted","Fuentes")}`;
 }
 function searchResults(q){
   if(catStatus!=="listo")return `<p class="empty">${catStatus==="error"?"No pude abrir el catálogo de cursos.":"Cargando el catálogo…"}</p>`;
@@ -3052,17 +3065,17 @@ function searchResults(q){
 function viewSearch(){
   if(!PLAN.catalogos||!PLAN.catalogos.cursos)return '<p class="empty">Esta malla todavía no tiene catálogo de cursos.</p>';
   return `<label class="field">Buscar por nombre o tema<input id="cat-q" autocomplete="off" placeholder="Por ejemplo: Power BI, Lean, regresión"></label><div id="cat-out" class="concs">${searchResults("")}</div>
-  <p class="small muted">Las sumillas obligatorias son de mayo de 2024 y las de concentraciones de septiembre de 2025. Confirma los requisitos antes de matricularte.</p>`;
+  ${mas("bus-fecha","Confirma los requisitos antes de matricularte.","Las sumillas obligatorias son de mayo de 2024 y las de concentraciones de septiembre de 2025.","small muted")}`;
 }
 function efeSection(){
   const f=PLAN.formativas;if(!f)return "";
   const k=credits(),done=f.categorias.filter(q=>S.efe[q.id]==="a").length,sems=plan().sems;
   return `<section class="group"><div class="group-h"><h2>${esc(f.nombre)}</h2><span class="num small muted">${done} de ${f.categorias.length} categorías</span></div>
-  <p class="small muted" style="max-width:75ch">${esc(f.nota)}</p>
+  ${mas("efe-nota","",esc(f.nota||""),"small muted","Cómo funcionan")}
   <div class="efes">${f.categorias.map((q,qi)=>{const st=S.efe[q.id]||"p",low=q.minCreditos&&k.a+k.c<q.minCreditos;return `<article class="efe s-${st}" style="--h:${[316,120,44,212][qi%4]}"><div class="efe-h"><div><h3>${esc(q.nombre)}</h3><span class="small muted">${esc(q.ciclo)}</span></div>
     <span class="seg" role="group" aria-label="Estado de ${esc(q.nombre)}">${[["p","Pendiente"],["c","Llevando"],["a","Aprobado"]].map(([v,t])=>`<button type="button" data-efe="${esc(q.id)}" data-v="${v}" aria-pressed="${st===v}">${t}</button>`).join("")}</span></div>
     <p class="small ${low?"bad":""}"><strong>Requisito:</strong> ${esc(q.requisito)}${q.minCreditos?` · tienes ${k.a+k.c} con lo que llevas`:""}</p>
-    <p class="small muted">${esc(q.horas)}. ${esc(q.costo)}.</p><p class="small muted"><strong>Convalidación:</strong> ${esc(q.convalida)}</p>
+    ${mas("efe-"+q.id,`${esc(q.horas)}.`,`${esc(q.costo)}. <strong>Convalidación:</strong> ${esc(q.convalida)}`,"small muted")}
     ${st!=="a"?`<label class="field">Proyectar en<select id="efep-${esc(q.id)}" data-efepin="${esc(q.id)}"><option value="">Sin fecha</option>${sems.map(x=>`<option value="${x.sem}"${S.efePlan[q.id]===x.sem?" selected":""}>${semLabel(x.sem)}</option>`).join("")}</select></label>`:""}</article>`;}).join("")}</div>
   <p class="small muted">${esc(f.fuente)}</p></section>`;
 }
@@ -3075,12 +3088,12 @@ function viewEgreso(){
     {ok:k.a>=TOTAL,t:`${TOTAL} créditos académicos`,d:`Tienes ${k.a} aprobados y ${k.c} en curso.`,tab:"malla",go:"Ver malla"},
     ELECT_REQ?{ok:k.ea>=ELECT_REQ,t:`${ELECT_REQ} créditos de electivos`,d:`Van ${eleT} entre aprobados y en curso. Forman parte de los ${TOTAL}.`,tab:"electivos",go:"Ver electivos"}:null,
     f?{ok:fd>=f.categorias.length,t:`${esc(f.nombre)}`,d:`${fd} de ${f.categorias.length} categorías aprobadas. Se cuentan aparte de los ${TOTAL} créditos.`,anchor:"efe"}:null,
-    ...(PLAN.egreso||[]).filter(q=>q.tipo==="check").map(q=>({ok:!!r[q.id],t:esc(q.nombre),d:(r[q.id]?"Cumplido.":"Márcalo cuando lo cumplas.")+(q.nota?" "+q.nota:""),chk:q.id}))
+    ...(PLAN.egreso||[]).filter(q=>q.tipo==="check").map(q=>({ok:!!r[q.id],t:esc(q.nombre),d:(r[q.id]?"Cumplido.":"Márcalo cuando lo cumplas."),dl:q.nota?esc(q.nota):"",chk:q.id}))
   ].filter(Boolean);
   const done=items.filter(i=>i.ok).length;
   const k0=credits(),nada=!done&&k0.a+k0.c===0;
   return `<section class="group"><p class="headline">${done===items.length?"Cumples todo para egresar.":nada?`Esto es lo que pide tu carrera para egresar: ${items.length} requisitos.`:`Te faltan ${items.length-done} de ${items.length} requisitos para egresar.`}</p>
-    <ul class="egl">${items.map(i=>i.chk?`<li class="${i.ok?"y":"n"}"><label class="egc"><input type="checkbox" id="r-${esc(i.chk)}" data-r="${esc(i.chk)}"${i.ok?" checked":""}><span><b>${i.t}</b><span class="small muted">${i.d}</span></span></label></li>`:`<li class="${i.ok?"y":"n"}"><span class="egk" aria-hidden="true">${i.ok?CHECK:""}</span><span><b>${i.t}</b><span class="small muted">${i.d}</span></span>${i.tab?`<button class="lnk small" type="button" data-tab="${i.tab}">${i.go}</button>`:i.anchor?`<button class="lnk small" type="button" data-jump="${i.anchor}">Ver abajo</button>`:""}</li>`).join("")}</ul><p class="small muted">${esc(PLAN.egresoNota||"")}</p></section>
+    <ul class="egl">${items.map(i=>i.chk?`<li class="${i.ok?"y":"n"}"><label class="egc"><input type="checkbox" id="r-${esc(i.chk)}" data-r="${esc(i.chk)}"${i.ok?" checked":""}><span><b>${i.t}</b><span class="small muted">${i.d}</span></span></label>${i.dl?mas("eg-"+i.chk,"",i.dl,"small muted egmas","Qué pide"):""}</li>`:`<li class="${i.ok?"y":"n"}"><span class="egk" aria-hidden="true">${i.ok?CHECK:""}</span><span><b>${i.t}</b><span class="small muted">${i.d}</span></span>${i.tab?`<button class="lnk small" type="button" data-tab="${i.tab}">${i.go}</button>`:i.anchor?`<button class="lnk small" type="button" data-jump="${i.anchor}">Ver abajo</button>`:""}</li>`).join("")}</ul>${mas("eg-nota","",esc(PLAN.egresoNota||""),"small muted","¿De dónde sale esta lista?")}</section>
   <div id="efe">${efeSection()}</div>`;
 }
 /* Electivos que pasan de los créditos que pide el plan: se pueden llevar, pero no hacen falta para cumplir el requisito. */
@@ -3094,7 +3107,7 @@ function viewElect(){
     <button class="lnk" type="button" data-edel="${esc(e.id)}" aria-label="Quitar ${esc(e.name)}">Quitar</button></div>`;}).join("");
   return `<section class="group elect-only">
     <div class="group-h"><h2>Electivos</h2><span class="small muted num">${k.ea+k.ec} de ${ELECT_REQ} créditos llevados o aprobados</span></div>
-    <p class="small muted" style="margin:0">Puedes llevar más electivos de los que pide tu plan. Los que pasan de los ${ELECT_REQ} créditos requeridos se marcan como «Adicional»; el flujograma solo muestra los que necesitas.</p>
+    ${mas("el-mas","Puedes llevar más electivos de los que pide tu plan.",`Los que pasan de los ${ELECT_REQ} créditos requeridos se marcan como «Adicional»; el flujograma solo muestra los que necesitas. ${esc((PLAN.electivos&&PLAN.electivos.nota)||"")}`,"small muted")}
     <form class="add" id="elect-form">
       <div class="field grow sugw"><label for="el-name">Curso</label><input id="el-name" required maxlength="120" placeholder="Busca o escribe el curso" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="el-sug" autocomplete="off"><ul class="sug" id="el-sug" role="listbox" hidden></ul></div>
       ${(ELOPTS=[...new Set([...blockOptions,...electiveNames()])]).length?"":""}
@@ -3103,11 +3116,11 @@ function viewElect(){
       <button class="btn" type="submit">Agregar</button>
       <p class="small fl-hint">¿Llevas un <b>faculty-led</b>? Cambian cada ciclo, así que no están en la lista. <button class="lnk" type="button" id="el-fl">Agregar faculty-led</button></p>
     </form>
-    <p class="small muted">${esc((PLAN.electivos&&PLAN.electivos.nota)||"")}</p>
+
     <div>${rows||`<p class="empty">Aún no agregaste electivos. La proyección reserva ${ELECT_REQ} créditos por definir.</p>`}</div>
   </section>
-  <p class="small muted">Lo que necesitas para egresar (créditos, inglés, prácticas y Experiencias Formativas) está en la pestaña <button class="lnk" type="button" data-tab="egreso">Egreso</button>.</p>
-  <div class="foot"><span class="small muted">${esc(PLAN.fuente||"")}</span>
+  <p class="small muted">Lo demás para egresar está en <button class="lnk" type="button" data-tab="egreso">Egreso</button>.</p>
+  <div class="foot">${mas("el-fuente","",esc(String(PLAN.fuente||"").replace(/^Fuentes:\s*/,"")),"small muted","Fuentes")}
     ${confirmReset?`<span class="q-actions" style="align-items:center"><span class="small">¿Borrar el progreso de ${esc(S.nombre)}?</span><button class="btn danger" type="button" id="reset-yes">Sí, borrar</button><button class="btn ghost" type="button" id="reset-no">Cancelar</button></span>`:`<button class="btn ghost" type="button" id="reset">Borrar progreso</button>`}</div>`;
 }
 /* Física en las Mallas 2022 de ingeniería (Normas PE 2027 de Ing. Empresarial, C. Específicas 6; Alvaro confirmó que
@@ -3495,7 +3508,10 @@ document.addEventListener("click",e=>{
   if(t.dataset.elnew!=null){if(elSlot===-1&&!focusId)closePanel();else openElSlot(-1);return;}
   if(t.id==="plan-go"){t.disabled=true;cambiarMalla(t.dataset.plan);return;}
   if(t.id==="fis-si"||t.id==="fis-no"){S.cfg={...(S.cfg||{}),fisAntes:t.id==="fis-si"};persist();render();showToast(t.id==="fis-si"?"Listo: tu Física cuenta también como Sistemas Electrónicos.":"Listo: agregué Sistemas Electrónicos a tu malla.",false);return;}
-  if(t.dataset.vm){const k=t.dataset.vm,w=t.closest(".vm"),on=!vmOn.has(k);if(on)vmOn.add(k);else vmOn.delete(k);if(w)w.classList.toggle("on",on);t.textContent=on?"Ver menos":"Ver más";t.setAttribute("aria-expanded",on);return;}
+  if(t.dataset.vm){const k=t.dataset.vm,w=t.closest(".vm,.mas"),on=!vmOn.has(k);if(on)vmOn.add(k);else vmOn.delete(k);
+    if(w&&w.classList.contains("mas")){const x=w.querySelector(".mas-x");if(x)x.hidden=!on;if(!t.dataset.lab)t.dataset.lab=t.textContent;t.textContent=on?"Ver menos":(t.dataset.lab==="Ver menos"?"Ver más":t.dataset.lab);}
+    else{if(w)w.classList.toggle("on",on);t.textContent=on?"Ver menos":"Ver más";}
+    t.setAttribute("aria-expanded",on);return;}
   if(t.id==="traer"){t.disabled=true;traerDeAnterior();return;}
   if(t.id==="traer-no"){S.guia.traerNo=S.plan+":"+t.dataset.n;persist();render();return;}
   if(t.id==="res-ok"||t.id==="res-cmp"){document.getElementById("res-d").close();if(t.id==="res-cmp")goTab("comparar");else if(tab!=="malla")goTab("malla");return;}
