@@ -2301,7 +2301,9 @@ document.addEventListener("change",e=>{if(e.target.id==="bk-file"&&e.target.file
    En iPhone no hay aviso: se explica el paso «Compartir › Agregar a inicio». Solo si la página trae su service worker. */
 let instEv=null;
 const instOK=()=>!!window.__pwa&&!matchMedia("(display-mode: standalone)").matches&&navigator.standalone!==true;
-function instUI(){const b=document.getElementById("inst-b");if(b)b.hidden=!(instOK()&&(instEv||navigator.standalone===false));
+/* En celular el botón siempre está: Chrome a veces no avisa (o tarda) aunque se pueda instalar; entonces se explican los pasos. */
+const esIOS=()=>navigator.standalone===false||/iPhone|iPad|iPod/.test(navigator.userAgent);
+function instUI(){const b=document.getElementById("inst-b");if(b)b.hidden=!(instOK()&&(instEv||esIOS()||matchMedia("(pointer:coarse)").matches));
   const g=!TRAS();["bk-save","bk-open"].forEach(id=>{const e=document.getElementById(id);if(e)e.hidden=g;});}
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();instEv=e;instUI();});
 addEventListener("appinstalled",()=>{instEv=null;instUI();showToast("Listo: Mallita quedó instalada.",false);});
@@ -2309,6 +2311,8 @@ async function instalar(){
   closeMenu();
   if(instEv){const e=instEv;instEv=null;e.prompt();try{await e.userChoice;}catch(_){}instUI();return;}
   const d=document.getElementById("glos");
+  if(!esIOS()){d.innerHTML=`<div class="d"><h2 id="glos-t">Instalar en tu celular</h2><ol class="priv-l"><li>Abre esta página en <b>Chrome</b>.</li><li>Toca el menú <b>⋮</b> (arriba a la derecha).</li><li>Elige <b>Instalar app</b> o <b>Agregar a la pantalla principal</b> y confirma.</li></ol><p class="small muted">Se abre como una app y tu avance sigue guardado en este celular.</p><div class="q-actions"><button class="btn" type="button" id="glos-ok">Entendido</button></div></div>`;
+    d.showModal();document.getElementById("glos-ok").focus();return;}
   d.innerHTML=`<div class="d"><h2 id="glos-t">Instalar en tu iPhone</h2><ol class="priv-l"><li>Abre esta página en <b>Safari</b>.</li><li>Toca <b>Compartir</b> (el cuadro con una flecha hacia arriba).</li><li>Elige <b>Agregar a inicio</b> y luego <b>Agregar</b>.</li></ol><p class="small muted">Se abre como una app y tu avance sigue guardado en este iPhone.</p><div class="q-actions"><button class="btn" type="button" id="glos-ok">Entendido</button></div></div>`;
   d.showModal();document.getElementById("glos-ok").focus();
 }
