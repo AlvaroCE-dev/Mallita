@@ -2,7 +2,7 @@
    - La página (index.html) y el asistente: primero la red; si no hay, la copia guardada.
    - Las mallas (mallas.json o planes/*.json): se muestran al instante desde la copia y se actualizan por detrás.
    - Nada de otros sitios (fuentes, pdf.js, servidores de Cloudflare) se guarda aquí. */
-const CACHE = 'mallita-6207020f18';
+const CACHE = 'mallita-f90433c63d';
 const BASE = ['./', 'index.html', 'mallas.json', 'manifest.webmanifest', 'favicon-32.png', 'icon-192.png', 'planes/index.json', 'planes/up-comun.json'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(BASE.map(u => c.add(u).catch(() => null)))).then(() => self.skipWaiting()));
