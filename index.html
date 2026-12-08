@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><style>:root{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}body{margin:0;font-size:14px}img{max-width:100%}[hidden]{display:none!important}</style><title>Mallita: proyecta tu malla y tu egreso</title><meta name="description" content="Marca tus cursos aprobados, arma tu próximo ciclo y mira cuándo egresas. Herramienta no oficial para estudiantes de la Universidad del Pacífico."><link rel="canonical" href="https://alvaroce-dev.github.io/Mallita/"><meta property="og:type" content="website"><meta property="og:locale" content="es_PE"><meta property="og:site_name" content="Mallita"><meta property="og:title" content="Mallita: proyecta tu malla y tu egreso"><meta property="og:description" content="Marca tus cursos aprobados, arma tu próximo ciclo y mira cuándo egresas. Herramienta no oficial para estudiantes de la Universidad del Pacífico."><meta property="og:url" content="https://alvaroce-dev.github.io/Mallita/"><meta property="og:image" content="https://alvaroce-dev.github.io/Mallita/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Mallita: tarjetas de cursos aprobados, en curso y pendientes"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://alvaroce-dev.github.io/Mallita/og.png"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Mallita"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><script>window.__pwa=("serviceWorker" in navigator)&&location.protocol==="https:";if(window.__pwa)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});</script>
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><style>:root{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}body{margin:0;font-size:14px}img{max-width:100%}[hidden]{display:none!important}</style><title>Mallita: tu acompañante en la carrera</title><meta name="description" content="Marca tus cursos aprobados, arma tu próximo ciclo y mira cuándo egresas. Herramienta no oficial para estudiantes de la Universidad del Pacífico."><link rel="canonical" href="https://alvaroce-dev.github.io/Mallita/"><meta property="og:type" content="website"><meta property="og:locale" content="es_PE"><meta property="og:site_name" content="Mallita"><meta property="og:title" content="Mallita: tu acompañante en la carrera"><meta property="og:description" content="Marca tus cursos aprobados, arma tu próximo ciclo y mira cuándo egresas. Herramienta no oficial para estudiantes de la Universidad del Pacífico."><meta property="og:url" content="https://alvaroce-dev.github.io/Mallita/"><meta property="og:image" content="https://alvaroce-dev.github.io/Mallita/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Mallita: tarjetas de cursos aprobados, en curso y pendientes"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://alvaroce-dev.github.io/Mallita/og.png"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Mallita"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><script defer src="https://cloud.umami.is/script.js" data-website-id="3c2ef484-f131-4b75-9506-24b4862966e2" data-domains="alvaroce-dev.github.io"></script><script>window.__pwa=("serviceWorker" in navigator)&&location.protocol==="https:";if(window.__pwa)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 
 
@@ -2042,7 +2042,7 @@ function bmoreOpen(){const m=document.getElementById("bmore");return !!m&&!m.hid
    Solo transform y opacity, con WAAPI: corre fuera del hilo principal. Con movimiento reducido, solo se funde. */
 let bmNoClick=0;const BM_EASE="cubic-bezier(0.32,0.72,0,1)",bmRM=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
 function bmStop(m,s){m.getAnimations().forEach(a=>a.cancel());s.getAnimations().forEach(a=>a.cancel());delete m.dataset.cierra;}
-function openBmore(){
+function openBmore(){if(!TOUR)mt("explorar abierto");
   const m=document.getElementById("bmore");if(!m)return;const sc=document.getElementById("bmore-s");bmStop(m,sc);m.style.transform="";sc.style.opacity="";
   const more=navMore();
   m.innerHTML=`<span class="asa" aria-hidden="true"></span><h2 id="bmore-t">Explorar</h2>`+more.map(([id,t,ic])=>`<button type="button" class="bm" data-tab="${id}"${tab===id?' aria-current="page"':""}><span class="bmi">${svg(ic)}</span><span class="bmt"><b>${esc(t)}</b><span>${esc(BNAV_DESC[id]||"")}</span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>`).join("");
@@ -2246,7 +2246,7 @@ function renderAvance(){
     <form class="av-f" id="hist-f" novalidate><label class="field">Nombre de usuario<input id="hist-nm" autocomplete="off" maxlength="40" value="Mi malla"></label>${err}<div class="q-actions"><button class="btn" type="submit">Crear mi malla</button></div></form>${priv}`;}
   d.innerHTML=`<div class="d">${h}</div>`;
 }
-async function darCodigo(){
+async function darCodigo(){mt("código: dar");
   const tr=TRAS();if(!tr||!curUser)return;
   avV="dar";avErr="";avCod=null;renderAvance();
   const r=await tr.crear(clone(S));
@@ -2254,7 +2254,7 @@ async function darCodigo(){
   if(r.error)avErr=r.error;else avCod=r;
   renderAvance();const b=document.getElementById(avErr?"av-x":"av-copy");if(b)b.focus();
 }
-async function traerCodigo(){
+async function traerCodigo(){mt("código: traer");
   const tr=TRAS(),v=document.getElementById("av-cod").value.trim(),b=document.getElementById("av-tgo");
   if(v.replace(/[^0-9a-z]/gi,"").length!==6){avErr="El código tiene 6 letras y números, por ejemplo K7Q-M2P.";renderAvance();document.getElementById("av-cod").value=v;document.getElementById("av-cod").focus();return;}
   b.disabled=true;b.textContent="Trayendo…";
@@ -2278,7 +2278,7 @@ async function traerCuentaVieja(){
 /* ---------- Copia de seguridad en un archivo ---------- */
 /* El avance vive en el navegador: si se borran sus datos, se pierde. Esta copia es un archivo que guardas tú.
    Lleva lo mismo que el avance (cursos marcados, plan, ajustes); nunca notas. */
-function guardarCopia(){
+function guardarCopia(){mt("copia guardada");
   if(!curUser||!S){showToast("Primero crea tu malla.",false);return;}
   const nm=(S.nombre||"mallita").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-Za-z0-9_-]+/g,"-").slice(0,30)||"mallita";
   const blob=new Blob([JSON.stringify({v:1,tipo:"mallita",guardado:new Date().toISOString().slice(0,10),usuario:clone(S)})],{type:"application/json"});
@@ -2286,7 +2286,7 @@ function guardarCopia(){
   setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);
   showToast("Guardamos tu copia en Descargas. Ábrela con «Abrir una copia» en otro dispositivo o si borras tus datos.",false);
 }
-async function abrirCopia(file){
+async function abrirCopia(file){mt("copia abierta");
   let j=null;try{j=JSON.parse(await file.text());}catch(e){}
   /* «mi-malla» es el nombre anterior: sus copias siguen abriéndose */
   const u=j&&(j.tipo==="mallita"||j.tipo==="mi-malla")&&j.usuario;
@@ -2299,6 +2299,14 @@ document.addEventListener("change",e=>{if(e.target.id==="bk-file"&&e.target.file
 /* ---------- Instalar como app ----------
    Android y computadoras con Chrome o Edge avisan que se puede instalar (beforeinstallprompt).
    En iPhone no hay aviso: se explica el paso «Compartir › Agregar a inicio». Solo si la página trae su service worker. */
+/* ---------- Medición anónima (Umami, solo en GitHub) ----------
+   Se cuentan visitas y botones tocados. Nunca se envía el nombre del usuario, sus cursos, notas ni lo que escribe.
+   Sin Umami (vista previa en Claude, pruebas) no hace nada. */
+const MTQ=[];
+function mt(n,d){try{if(window.umami&&typeof umami.track==="function")umami.track(n,d);else if(MTQ.length<20)MTQ.push([n,d]);}catch(_){}}
+addEventListener("load",()=>{let k=0;const iv=setInterval(()=>{if(window.umami&&typeof umami.track==="function"){clearInterval(iv);MTQ.splice(0).forEach(([n,d])=>mt(n,d));}else if(++k>20)clearInterval(iv);},500);});
+if(matchMedia("(display-mode: standalone)").matches||navigator.standalone===true)mt("abierta como app");
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest(".cw-boton"))mt("asistente abierto");},true);
 let instEv=null;
 const instOK=()=>!!window.__pwa&&!matchMedia("(display-mode: standalone)").matches&&navigator.standalone!==true;
 /* En celular el botón siempre está: Chrome a veces no avisa (o tarda) aunque se pueda instalar; entonces se explican los pasos. */
@@ -2306,10 +2314,10 @@ const esIOS=()=>navigator.standalone===false||/iPhone|iPad|iPod/.test(navigator.
 function instUI(){const b=document.getElementById("inst-b");if(b)b.hidden=!(instOK()&&(instEv||esIOS()||matchMedia("(pointer:coarse)").matches));
   const g=!TRAS();["bk-save","bk-open"].forEach(id=>{const e=document.getElementById(id);if(e)e.hidden=g;});}
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();instEv=e;instUI();});
-addEventListener("appinstalled",()=>{instEv=null;instUI();showToast("Listo: Mallita quedó instalada.",false);});
+addEventListener("appinstalled",()=>{mt("app instalada");instEv=null;instUI();showToast("Listo: Mallita quedó instalada.",false);});
 async function instalar(){
-  closeMenu();
-  if(instEv){const e=instEv;instEv=null;e.prompt();try{await e.userChoice;}catch(_){}instUI();return;}
+  closeMenu();mt("instalar: botón",{aviso:instEv?"chrome":"pasos"});
+  if(instEv){const e=instEv;instEv=null;e.prompt();try{const r=await e.userChoice;mt("instalar: respuesta",{respuesta:r&&r.outcome});}catch(_){}instUI();return;}
   const d=document.getElementById("glos");
   if(!esIOS()){d.innerHTML=`<div class="d"><h2 id="glos-t">Instalar en tu celular</h2><ol class="priv-l"><li>Abre esta página en <b>Chrome</b>.</li><li>Toca el menú <b>⋮</b> (arriba a la derecha).</li><li>Elige <b>Instalar app</b> o <b>Agregar a la pantalla principal</b> y confirma.</li></ol><p class="small muted">Se abre como una app y tu avance sigue guardado en este celular.</p><div class="q-actions"><button class="btn" type="button" id="glos-ok">Entendido</button></div></div>`;
     d.showModal();document.getElementById("glos-ok").focus();return;}
@@ -2317,7 +2325,7 @@ async function instalar(){
   d.showModal();document.getElementById("glos-ok").focus();
 }
 /* ---------- Glosario: palabras que un estudiante nuevo encuentra en la página ---------- */
-function abrirGlosario(){
+function abrirGlosario(){mt("glosario");
   const d=document.getElementById("glos"),ok=planReady(),tot=ok&&PLAN.creditos?PLAN.creditos.total:null,r=(CONC&&CONC.reglas)||{minCreditos:110,maximo:2};
   const nE=ok&&PLAN.formativas&&PLAN.formativas.categorias?PLAN.formativas.categorias.length:null;
   const T=[["Malla","Todos los cursos de tu carrera, ordenados por ciclos. Aquí la ves como flujograma (con flechas) o como tarjetas."],
@@ -2426,7 +2434,7 @@ function carreraDe(H){
   return cs.find(c=>normTxt(c)===t)||cs.find(c=>t.includes(normTxt(c))||normTxt(c).includes(t))||null;
 }
 async function histArchivo(file){
-  if(!file)return;
+  if(!file)return;mt("historial pdf");
   avErr="";
   if(!/\.pdf$/i.test(file.name||"")&&file.type!=="application/pdf"){avErr="Elige el archivo PDF de tu historial.";renderAvance();return;}
   avBusy("Leyendo tu historial…");
@@ -2903,7 +2911,7 @@ function heldCodes(includePending){
 }
 function electiveNames(){const m=mandatoryCodes(),own=new Set(S.elect.map(e=>e.cod));return Object.values(CAT).filter(x=>!m.has(x.c)&&!own.has(x.c)).map(x=>x.n).sort((a,b)=>a.localeCompare(b));}
 function catByName(name){const t=normTxt(name);return Object.values(CAT).find(x=>normTxt(x.n)===t);}
-function addElective(cod){
+function addElective(cod){mt("electivo agregado",{desde:"catálogo"});
   const x=CAT[cod];if(!x||S.elect.some(e=>e.cod===cod))return;
   S.elect.push({id:"e"+Date.now().toString(36),name:x.n,cr:x.cr,st:"p",cod});
   persist();render();showToast(`Agregaste ${x.n} a tus electivos.`,false);
@@ -3498,11 +3506,11 @@ document.addEventListener("keydown",e=>{
 },true);
 document.addEventListener("click",e=>{
   const b=e.target.closest&&e.target.closest("button");if(!b)return;
-  if(b.id==="tour-open"){e.stopPropagation();closeMenu();closeBmore();if(planReady()){TSTEPS=tsteps();TOUR=null;TOUR={i:0,back:b,intro:!matchMedia("(prefers-reduced-motion:reduce)").matches};document.body.classList.add("touring");renderGuide();showStep();}return;}
+  if(b.id==="tour-open"){e.stopPropagation();mt("guía abierta");closeMenu();closeBmore();if(planReady()){TSTEPS=tsteps();TOUR=null;TOUR={i:0,back:b,intro:!matchMedia("(prefers-reduced-motion:reduce)").matches};document.body.classList.add("touring");renderGuide();showStep();}return;}
   if(!TOUR)return;
   if(b.id==="t-next"&&TOUR.phaseA){e.stopPropagation();tourPhaseB();return;}
   if(b.id==="t-next"&&TSTEPS[TOUR.i].parts&&(TOUR.part||0)<TSTEPS[TOUR.i].parts.length-1){e.stopPropagation();TOUR.part=(TOUR.part||0)+1;showStep();return;}
-  if(b.id==="t-next"){e.stopPropagation();TOUR.part=0;if(TOUR.i>=TSTEPS.length-1){endTour();goTab("malla");window.scrollTo(0,0);}else{TOUR.i++;showStep();}return;}
+  if(b.id==="t-next"){e.stopPropagation();TOUR.part=0;if(TOUR.i>=TSTEPS.length-1){mt("guía terminada",{primera:TOUR.forced?"sí":"no"});endTour();goTab("malla");window.scrollTo(0,0);}else{TOUR.i++;showStep();}return;}
   if(b.id==="t-prev"){e.stopPropagation();tourPrev();return;}
   if((b.id==="t-skip"||b.id==="t-skip2")&&!TOUR.forced){e.stopPropagation();endTour();return;}
 },true);
@@ -3580,7 +3588,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&menuOpen()&&!TOUR&&
   });
 })();
 /* ---------- Eventos ---------- */
-function go(t){hideToast();pUndo=null;tab=t;if(EXPL.includes(t))expLast=t;focusId=null;elSlot=null;hoverId=null;if(curUser&&PLAN&&(t==="proyeccion"||t==="concentraciones")&&!S.guia[t]){S.guia[t]=true;persist();}try{history.replaceState(history.state,"","#"+t);}catch(e){try{location.hash=t;}catch(_){}}render();window.scrollTo({top:0});}
+function go(t){if(t!==tab&&!TOUR)mt("pestaña",{pestaña:t});hideToast();pUndo=null;tab=t;if(EXPL.includes(t))expLast=t;focusId=null;elSlot=null;hoverId=null;if(curUser&&PLAN&&(t==="proyeccion"||t==="concentraciones")&&!S.guia[t]){S.guia[t]=true;persist();}try{history.replaceState(history.state,"","#"+t);}catch(e){try{location.hash=t;}catch(_){}}render();window.scrollTo({top:0});}
 document.addEventListener("click",e=>{
   const t=e.target.closest("button,dialog");if(!t)return;
   if(t.id==="mnu-b"){if(menuOpen())closeMenu(true);else openMenu();return;}
@@ -3647,7 +3655,7 @@ document.addEventListener("click",e=>{
   if(t.id==="av-copy"){const c=avCod&&avCod.codigo;(navigator.clipboard&&c?navigator.clipboard.writeText(c):Promise.reject()).then(()=>{t.textContent="Copiado";},()=>{t.textContent="Cópialo a mano";});return;}
   if(t.id==="user-del"&&curUser){cerrarAvance();const d=document.getElementById("usrdel");d.innerHTML=`<div class="d"><h2 id="usrdel-t">¿Eliminar a ${esc(userName(curUser))}?</h2><p class="muted">Se borran de este dispositivo su malla, sus electivos y su proyección. Los demás usuarios no cambian.</p><div class="q-actions"><button class="btn danger" type="button" id="usrdel-yes">Sí, eliminar</button><button class="btn ghost" type="button" id="usrdel-no">Cancelar</button></div></div>`;d.showModal();document.getElementById("usrdel-no").focus();return;}
   if(t.id==="priv-open"){const d=document.getElementById("priv"),gh=!!TRAS();d.innerHTML=`<div class="d priv"><h2 id="priv-t">Tus datos en Mallita</h2>
-    <ul class="priv-l"><li><b>Tu avance se guarda solo en este navegador</b> (almacenamiento local del dispositivo). No necesitas cuenta y la página no usa cookies de seguimiento ni analíticas.</li>
+    <ul class="priv-l"><li><b>Tu avance se guarda solo en este navegador</b> (almacenamiento local del dispositivo). No necesitas cuenta y la página no usa cookies.${gh?" Para saber qué mejorar, contamos de forma anónima las visitas y los botones que se tocan (con Umami). Nunca se envían tu nombre, tus cursos ni tus notas.":""}</li>
     <li><b>Historial académico en PDF:</b> se lee dentro de tu navegador. No se sube a ningún servidor y tus notas no se guardan ni se muestran.</li>
     ${gh?`<li><b>Código para otro dispositivo:</b> al pedirlo, una copia de tu avance se guarda en un servidor de Cloudflare y vence a las 24 horas.</li>
     <li><b>Cuentas antiguas:</b> si traes tu avance con usuario y contraseña, se envían a ese servidor solo para recuperarlo.</li>
@@ -3658,7 +3666,7 @@ document.addEventListener("click",e=>{
   if(t.id==="priv-ok"){document.getElementById("priv").close();return;}
   if(t.id==="glos-open"||t.dataset.glos!=null){closeMenu();closeBmore();abrirGlosario();return;}
   if(t.id==="glos-ok"){document.getElementById("glos").close();return;}
-  if(t.id==="plan-print"){try{window.print();}catch(e){showToast("Este navegador no deja imprimir aquí. Ábrelo en Chrome o Safari.",false);}return;}
+  if(t.id==="plan-print"){mt("plan pdf");try{window.print();}catch(e){showToast("Este navegador no deja imprimir aquí. Ábrelo en Chrome o Safari.",false);}return;}
   if(t.id==="inst-b"){instalar();return;}
   if(t.id==="bk-save"){closeMenu();guardarCopia();return;}
   if(t.id==="bk-open"||t.id==="bk-open2"){closeMenu();document.getElementById("bk-file").click();return;}
@@ -3706,13 +3714,14 @@ document.addEventListener("submit",e=>{
     if(document.getElementById("usr-s2").hidden)return;
     if(!pv&&document.getElementById("usr-name").value.trim()){box.textContent="Elige tu plan de estudios.";box.hidden=false;return;}
     const err=createUser(document.getElementById("usr-name").value,pv);
-    if(err){box.textContent=err;box.hidden=false;}else{document.getElementById("usr").close();tourPending=true;tryTour();}
+    if(err){box.textContent=err;box.hidden=false;}else{mt("usuario creado",{plan:pv});document.getElementById("usr").close();tourPending=true;tryTour();}
     return;
   }
   if(e.target.id==="av-tf"){e.preventDefault();traerCodigo();return;}
   if(e.target.id==="av-vf"){e.preventDefault();traerCuentaVieja();return;}
   if(e.target.id==="hist-f"){e.preventDefault();const v=document.getElementById("hist-nm").value.replace(/\s+/g," ").trim();if(!v){avErr="Escribe un nombre.";renderAvance();return;}aplicarHistorial(v);return;}
   if(e.target.id!=="elect-form")return;
+  mt("electivo agregado",{desde:"nombre"});
   e.preventDefault();
   const name=document.getElementById("el-name").value.trim(),cr=+document.getElementById("el-cr").value,st=document.getElementById("el-st").value;
   if(!name||!cr)return;
