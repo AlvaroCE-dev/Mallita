@@ -2894,8 +2894,10 @@ function nombreEnMalla(cod,nombre){
   const x=COURSES.find(y=>y.cod===cod);if(x)return normTxt(x.n)===normTxt(nombre)?"":x.n;
   const q=eqAntes().find(y=>y.cod===cod);return q?q.a.map(i=>BY[i].n).join(" + "):"";
 }
+const slugN=t=>"N:"+String(t).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 function mandatoryCodes(){
   const m=new Set(COURSES.filter(x=>x.cod).map(x=>x.cod));
+  COURSES.forEach(x=>{if(!x.cod)m.add(slugN(x.n));});/* cursos nuevos del Plan 2027 (sin código) */
   eqAntes().forEach(q=>m.add(q.cod));
   const bc=PLAN.bloquesCodigos||{};
   Object.values(S.blocks).forEach(n=>{if(bc[n])m.add(bc[n]);});
@@ -3119,8 +3121,8 @@ function searchResults(q){
     const e=S.elect.find(y=>y.cod===x.c),isM=m.has(x.c),inC=concsOf(x.c),rq=reqState(x,h),bo=blockOfCod(x.c);
     const text=x.sum||x.cont||"";
     return `<details class="res" style="--h:${hueOf(x.dep)}"><summary><span class="cname">${esc(x.n)}</span><span class="small muted num">${x.cr} cr, ${esc((AREAS[x.dep]||[x.dep||""])[0])}${x.c.startsWith("N:")?"":", "+esc(x.c)}</span>${isM?'<span class="eftag">En tu malla</span>':e?'<span class="eftag">En tus electivos</span>':""}${bo.length?'<span class="eftag btag">Opción de bloque</span>':""}</summary>
-      <div class="cbody small">${bo.length?`<p><strong>Opción del bloque:</strong> ${esc(bo.join(", "))}. Puedes elegirlo ahí o llevarlo como electivo.</p>`:""}${inC.length?`<p><strong>Cuenta para:</strong> ${esc(inC.join(", "))}</p>`:""}<p class="muted">${esc(rq.t)}</p>
-      ${x.logro?`<p><strong>Logro:</strong> ${esc(x.logro)}</p>`:""}${text?`<p><strong>${x.sum?"Sumilla":"Contenidos"}:</strong> ${esc(text)}</p>`:'<p class="muted">Sumilla pendiente en el documento oficial.</p>'}${x.comp?`<p class="muted"><strong>Competencias:</strong> ${esc(x.comp)}</p>`:""}
+      <div class="cbody small">${bo.length?`<p><strong>Opción del bloque:</strong> ${esc(bo.join(", "))}. Puedes elegirlo ahí o llevarlo como electivo.</p>`:""}${inC.length?`<p><strong>Cuenta para:</strong> ${esc(inC.join(", "))}</p>`:""}<p class="muted">${esc(rq.t)}</p>${x.p27?`<p><strong>Curso nuevo del Plan 2027</strong> (${esc(x.p27.length>=12?"todas las carreras":x.p27.join(", "))}). Aún no tiene código ni sumilla publicados.</p>`:""}
+      ${x.logro?`<p><strong>Logro:</strong> ${esc(x.logro)}</p>`:""}${text?`<p><strong>${x.sum?"Sumilla":"Contenidos"}:</strong> ${esc(text)}</p>`:(x.p27?"":'<p class="muted">Sumilla pendiente en el documento oficial.</p>')}${x.comp?`<p class="muted"><strong>Competencias:</strong> ${esc(x.comp)}</p>`:""}
       ${!isM&&!e?`<button class="btn ghost" type="button" data-addel="${esc(x.c)}">Agregar a electivos</button>`:""}</div></details>`;
   }).join("");
 }
