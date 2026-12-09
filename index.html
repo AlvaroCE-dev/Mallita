@@ -1059,7 +1059,7 @@ function validatePlan(p){
   return {errors,warnings};
 }
 function applyPlan(p){
-  PLAN=p;planError=null;fisMode=null;
+  PLAN=p;planError=null;fisMode=null;micMode=null;micDelta=0;micTJ=null;micFX=null;ntMode=null;ntDelta=0;ntFX=null;ntQuit=[];
   COURSES=p.cursos.map(c=>({id:c.id,n:c.nombre,cr:c.creditos,ci:c.ciclo,req:c.requisitos||[],groups:c.grupos||[],m:c.modulo,slot:c.bloque,grp:c.excluyeCon,corto:c.corto,note:c.nota,min:c.minCreditos,
     opts:c.opciones||[],cod:c.codigo,area:c.area||(c.bloque?"SEL":"ING"),
     ask:(c.preguntar||[]).map(q=>q.curso),why:Object.fromEntries((c.preguntar||[]).map(q=>[q.curso,q.porque||""]))}));
@@ -1161,7 +1161,7 @@ function mas(k,corto,largo,cls,lab){if(!largo)return corto?`<p class="${cls||"sm
   return `<div class="mas ${cls||"small muted"}"><p class="mas-c">${corto?corto+" ":""}<button class="lnk mas-b" type="button" data-vm="${k}" aria-expanded="${on}">${on?"Ver menos":(lab||"Ver más")}</button></p><div class="mas-x"${on?"":" hidden"}>${largo}</div></div>`;}
 function vm(k,html,cls){return `<div class="vm${vmOn.has(k)?" on":""}"><p class="vm-t ${cls||""}">${html}</p><button class="lnk vm-b" type="button" data-vm="${k}" aria-expanded="${vmOn.has(k)}">${vmOn.has(k)?"Ver menos":"Ver más"}</button></div>`;}
 /* Avisos de arriba (Plan 2027, Física, traer avance): en celular solo uno a la vez, el más importante. */
-function avisos(){const l=[fisBanner(),planBanner(),traerBanner()].filter(Boolean);return matchMedia("(max-width:640px)").matches?(l[0]||""):l.join("");}
+function avisos(){const l=[fisBanner(),micBanner(),planBanner(),traerBanner()].filter(Boolean);return matchMedia("(max-width:640px)").matches?(l[0]||""):l.join("");}
 const FIS_FECHA=Date.parse("2027-03-01");
 function fisBanner(){
   if(!curUser||!PLAN||!FIS_SPLIT[PLAN.id]||!S||S.st.fis!=="a"||Date.now()<FIS_FECHA||(S.cfg&&S.cfg.fisAntes!=null))return "";
@@ -2705,7 +2705,7 @@ function renderPanel(){
   a.hidden=false;
   a.innerHTML=`<div class="d"><div class="d-h"><div class="p-title" style="--h:${hueOf(x.area)};flex:1"><h2 id="dlg-t">${esc(fxRen(id)?fxRen(id).n:x.n)}</h2><span class="small">${fxRen(id)?`Antes: ${esc(x.n)} · `:""}${esc(cyc)}, ${x.cr} créditos${code?", código "+esc(code):""}</span></div><button class="x" type="button" id="dlg-x" aria-label="Cerrar">×</button></div>
   <div class="st-row"><div class="seg" role="group" aria-label="Estado del curso">${[["p","Pendiente"],["c","Llevando"],["a","Aprobado"]].map(([v,t])=>`<button type="button" id="set-${v}" data-set="${v}" aria-pressed="${st===v}">${t}</button>`).join("")}</div>${pUndo===focusId&&undoSnap?`<button class="lnk small" type="button" id="p-undo">Deshacer</button>`:""}</div>
-  ${blockSel}
+  ${blockSel}${ntPanel(x)}
   <div><h3>Necesita</h3><ul class="reqs">${lines.length?lines.map(l=>`<li class="${l.ok?"y":"n"}"><span>${esc(l.t)}</span></li>`).join(""):`<li class="i"><span>No tiene requisitos.</span></li>`}${x.note?`<li class="i"><span>${esc(x.note)}</span></li>`:""}${tempNote(x)}${fxSin(id)?`<li class="i"><span>En la Malla ${renInfo().a} este curso ya no existe. Si pasas a esa malla con «Traer mi avance», cuenta como electivo${st==="a"?" completado":""}.</span></li>`:""}</ul></div>
   ${ops.length?`<div><h3>Abre</h3><p class="small muted" style="margin-top:4px">${esc(ops.join(", "))}${opensAll(id)>ops.length?`. En total dependen de este curso ${opensAll(id)} pendientes.`:""}</p></div>`:""}
   ${fi?`<details data-keep="ficha"${keepOpen.has("ficha")?" open":""}><summary><strong>Qué se ve en este curso</strong></summary><div class="cbody small" style="padding:6px 0 0">${fi.logro?`<p><strong>Logro:</strong> ${esc(fi.logro)}</p>`:""}${fi.cont?`<p><strong>Contenidos:</strong> ${esc(fi.cont)}</p>`:""}${fi.comp?`<p class="muted"><strong>Competencias:</strong> ${esc(fi.comp)}</p>`:""}<p class="muted">Sumilla de mayo de 2024.</p></div></details>`:""}
@@ -2869,7 +2869,7 @@ function viewPlan(){
     ?`<p class="headline">Terminarías en <span class="nw">${p.end}</span>, en ${dur}.</p>${mas("proy-sup",`${cmp}Máximo ${p.lim} créditos por semestre.${semN.includes("por encima")?semN:""}`,`${semN.includes("por encima")?"":semN} Supongo que todos los cursos se dictan en cada semestre y que apruebas lo que llevas.`,"muted")}`
     :`<p class="headline">No te quedan cursos por proyectar.</p>`;
   const hoy=new Date().toLocaleDateString("es-PE",{day:"numeric",month:"long",year:"numeric"});
-  return `<p class="print-only">${esc(S.nombre||"")} · ${esc(PLAN.carrera)}, ${esc(PLAN.nombrePlan||"")} · Proyección de Mallita del ${hoy}. Herramienta no oficial: confirma los requisitos antes de matricularte.</p>
+  return `${micBanner()}<p class="print-only">${esc(S.nombre||"")} · ${esc(PLAN.carrera)}, ${esc(PLAN.nombrePlan||"")} · Proyección de Mallita del ${hoy}. Herramienta no oficial: confirma los requisitos antes de matricularte.</p>
   <section class="group">${head}${escHTML()}${TRAS()?`<p class="pexp"><button class="btn ghost" type="button" id="plan-print">Descargar mi plan (PDF)</button><span class="small muted">Para llevarlo a tu tutor o guardarlo.</span></p>`:""}</section>
   <details class="tools" data-keep="ajustes"${keepOpen.has("ajustes")?" open":""}><summary>Ajustar créditos y semestres</summary><div class="controls">
     <label class="field">Máximo de créditos por semestre (${LIM.creditosMin} a ${LIM.creditosMax})<input type="number" id="cfg-max" min="${LIM.creditosMin}" max="${LIM.creditosMax}" step="1" value="${+S.cfg.max||LIM.creditosPorDefecto}"></label>
@@ -3200,7 +3200,7 @@ function fisSync(){
     fisMode=key;
     COURSES=COURSES.filter(x=>x.id!=="se"||!x.fisNorma);if(BY.se&&BY.se.fisNorma)delete BY.se;
     if(f){if(f.cr0==null){f.cr0=f.cr;f.note0=f.note;}f.cr=f.cr0;f.note=f.note0;}
-    ELECT_REQ=(PLAN&&PLAN.creditos&&PLAN.creditos.electivos)||0;
+    ELECT_REQ=(PLAN&&PLAN.creditos&&PLAN.creditos.electivos)||0;micMode=null;micDelta=0;ntMode=null;ntDelta=0;
     if(mode){
       const nota="Norma de transición: si no apruebas Física (5 cr) antes de 2027-I, llevas Física (3 cr) y Sistemas Electrónicos (3 cr); el crédito de más reduce en 1 los electivos que se piden. Si ya la aprobaste, cuenta como ambas.";
       f.note=(f.note0?f.note0+" ":"")+nota;
@@ -3213,6 +3213,134 @@ function fisSync(){
     Object.keys(DEPTH).forEach(k=>delete DEPTH[k]);
   }
   if(pos&&FX&&FXplan===PLAN.id&&FX.n){if(mode==="dividida"){if(!FX.n.se)FX.n.se=[...pos,(FX.n.fis&&FX.n.fis[4])||0];}else delete FX.n.se;}
+}
+/* Microeconomía II en Economía (Normas PE 2027 de Economía, C. Específicas 7 y 8; Alvaro confirmó que los 3 créditos de
+   Teoría de Juegos salen de los electivos, así que el total de la carrera no cambia):
+   - Plan 2027: quien aprobó Microeconomía II antes de 2027 no lleva Teoría de Juegos para la Economía; esos 3 créditos
+     se completan con electivos (en el flujograma, su caja pasa a ser un electivo).
+   - Plan 2022: quien no apruebe Microeconomía II hasta 2027-II lleva además Teoría de Juegos (3 cr), descontados de los
+     electivos. Hasta 2027-II solo se avisa según la proyección; desde 2028 se agrega a la malla. */
+const MIC_PLAN={"up-economia-2027":"exime","up-economia-2022":"agrega"},MIC_LIMITE=Date.parse("2028-01-01"),MIC_POS22=[1153.4,150,170,82.2,0];
+const MIC_N7="Norma de transición: si aprobaste Microeconomía II antes de 2027, no llevas Teoría de Juegos para la Economía; esos 3 créditos los completas con electivos.";
+const MIC_N8="Norma de transición: apruébala hasta 2027-II. Si la llevas después, también tendrás que aprobar Teoría de Juegos para la Economía (3 créditos, que salen de tus electivos).";
+let micMode=null,micDelta=0,micTJ=null,micFX=null;
+const micIngresante=()=>{const g=S&&S.cfg&&S.cfg.ingreso;return !!g&&parseInt(g,10)>=2027;};
+const semVal=x=>{const[y,t]=String(x).split("-");return +y*10+perPos(t);};
+function micSemProy(){try{const p=plan();for(const x of p.sems)if(x.items.some(i=>i.id==="mic2"))return x.sem;}catch(e){}return null;}
+function micSync(){
+  const t=PLAN&&MIC_PLAN[PLAN.id];let mode=null;
+  if(t&&BY.mic2&&S){const st=S.st.mic2;
+    if(t==="exime"){const ma=S.cfg&&S.cfg.micAntes;mode=((st==="a"&&(ma===true||(ma==null&&!micIngresante())))||(st==="c"&&Date.now()<FIS_FECHA&&ma!==false))?"exento":"normal";}
+    else mode=(st!=="a"&&st!=="c"&&Date.now()>=MIC_LIMITE)?"doble":"aviso";}
+  const fxOn=!!(FX&&FX.n&&PLAN&&FXplan===PLAN.id),key=(PLAN&&PLAN.id)+":"+mode+":"+fxOn;
+  if(key===micMode)return;
+  micMode=key;
+  /* deshacer lo aplicado antes */
+  ELECT_REQ-=micDelta;micDelta=0;
+  COURSES=COURSES.filter(x=>!x.micNorma);if(BY.tj&&BY.tj.micNorma)delete BY.tj;
+  if(micTJ&&!BY.tj){COURSES.splice(Math.min(micTJ.i,COURSES.length),0,micTJ.c);BY.tj=micTJ.c;}
+  micTJ=null;
+  COURSES.forEach(x=>{if(x.req0){x.req=x.req0;delete x.req0;}});
+  if(micFX&&micFX.fx===FX){FX.el=micFX.el;if(micFX.tj)FX.n.tj=micFX.tj;else delete FX.n.tj;}
+  micFX=null;
+  if(BY.mic2){const x=BY.mic2;if(x.note0===undefined)x.note0=x.note||"";x.note=x.note0||undefined;}
+  if(BY.tj&&BY.tj.note0!==undefined)BY.tj.note=BY.tj.note0||undefined;
+  if(mode){
+    if(fxOn)micFX={fx:FX,el:(FX.el||[]).slice(),tj:FX.n.tj};
+    if(t==="exime"){
+      const j=BY.tj;
+      if(j){if(j.note0===undefined)j.note0=j.note||"";j.note=(j.note0?j.note0+" ":"")+MIC_N7;}
+      if(mode==="exento"&&j){
+        const i=COURSES.indexOf(j);micTJ={i,c:j};COURSES.splice(i,1);delete BY.tj;ELECT_REQ+=j.cr;micDelta=j.cr;
+        /* lo que pedía Teoría de Juegos (Historia del Pensamiento, Organización Industrial) queda cumplido con Microeconomía II */
+        COURSES.forEach(x=>{if(x.req.includes("tj")){x.req0=x.req;x.req=x.req.filter(r=>r!=="tj");}});
+        BY.mic2.note=(BY.mic2.note0?BY.mic2.note0+" ":"")+"Como la aprobaste antes de 2027, no llevas Teoría de Juegos para la Economía: esos 3 créditos los completas con electivos.";
+        if(fxOn&&FX.n.tj){const n=FX.n.tj;FX.el=(FX.el||[]).concat([[n[0],n[1],n[2],n[3],j.ci]]);delete FX.n.tj;}
+      }
+    }else{
+      BY.mic2.note=(BY.mic2.note0?BY.mic2.note0+" ":"")+MIC_N8;
+      if(mode==="doble"){
+        const x=BY.mic2,tj={id:"tj",n:"Teoría de Juegos para la Economía",corto:"Teoría de Juegos",cr:3,ci:x.ci+1,req:["mic2"],groups:[],opts:[],area:x.area,ask:[],why:{},
+          note:"Norma de transición: como no aprobaste Microeconomía II hasta 2027-II, también llevas Teoría de Juegos para la Economía. Sus 3 créditos salen de tus electivos.",micNorma:true};
+        COURSES.push(tj);BY.tj=tj;ELECT_REQ=Math.max(0,ELECT_REQ-3);micDelta=-3;
+        if(fxOn){FX.n.tj=MIC_POS22;if(FX.el&&FX.el.length)FX.el=FX.el.slice(0,-1);}
+      }
+    }
+  }
+  Object.keys(DEPTH).forEach(k=>delete DEPTH[k]);
+}
+/* Normas de transición de otras carreras (Normas PE 2027, C. Específicas). Tipos:
+   - cumple (Plan 2027): quien aprobó el curso anterior antes de 2027 no lleva este; queda cumplido con aquel y con sus créditos
+     (Alvaro confirmó que lo que falte se completa con electivos). Se elige en el panel del curso.
+   - reemplaza (Plan 2022): si no aprobó el curso en 2026-II o antes, lleva en su lugar el del Plan 2027.
+   - libera (Plan 2022): si no lo aprobó, deja de ser obligatorio y sus créditos pasan a electivos.
+   «Antes de 2027» = aprobado, o llevándolo ahora (antes de marzo de 2027). */
+const NT_F8="Normas PE 2027 de Finanzas, C. Específicas 8";
+const NT=[
+  {plan:"up-finanzas-2027",t:"cumple",curso:"fcomp",de:{n:"Estadística Aplicada",cod:"130223",cr:4},f:"Normas PE 2027 de Finanzas, C. Específicas 7"},
+  {plan:"up-finanzas-2027",t:"cumple",curso:"ecof",de:{n:"Econometría I",cod:"130424",cr:5},f:"Normas PE 2027 de Finanzas, C. Específicas 7"},
+  {plan:"up-pfe-2027",t:"cumple",curso:"dec",de:{n:"Introducción al Derecho",cod:"180277",cr:5},f:"Normas PE 2027 de PFE, C. Específicas 7"},
+  {plan:"up-finanzas-2022",t:"reemplaza",curso:"esta",a:{n:"Finanzas Computacionales",cr:4,req:["est2","mate3"]},f:NT_F8},
+  {plan:"up-finanzas-2022",t:"reemplaza",curso:"ect1",a:{n:"Econometría Financiera",cr:5,req:["esta"]},f:NT_F8},
+  {plan:"up-finanzas-2022",t:"reemplaza",curso:"agr",a:{n:"Gestión de Portafolios",cr:5,req:["ider","rfij","rvar"]},f:NT_F8},
+  {plan:"up-finanzas-2022",t:"libera",curso:"mic1",f:NT_F8,dep:"Hasta 2027-II, Microeconomía Financiera y Macroeconomía Financiera todavía piden Microeconomía I (norma 9): sin ella, llévalas desde 2028-I."},
+  {plan:"up-finanzas-2022",t:"libera",curso:"rcre",f:NT_F8},
+  {plan:"up-finanzas-2022",t:"libera",curso:"nfin",f:NT_F8}
+];
+let ntMode=null,ntDelta=0,ntFX=null,ntQuit=[];
+const ntAntes=id=>{const st=S&&S.st[id];return st==="a"||(st==="c"&&Date.now()<FIS_FECHA);};
+function ntSync(){
+  const rs=PLAN&&S?NT.filter(r=>r.plan===PLAN.id&&(BY[r.curso]||ntQuit.some(q=>q.c.id===r.curso))):[];
+  const cu=(S&&S.cfg&&S.cfg.cumple)||{};
+  const act=rs.filter(r=>r.t==="cumple"?cu[r.curso]&&S.st[r.curso]==="a":!ntAntes(r.curso)).map(r=>r.curso);
+  const fxOn=!!(FX&&FX.n&&PLAN&&FXplan===PLAN.id),key=(PLAN&&PLAN.id)+":"+act.join(",")+":"+fxOn+":"+rs.length;
+  if(key===ntMode)return;
+  ntMode=key;
+  /* deshacer */
+  ELECT_REQ-=ntDelta;ntDelta=0;
+  ntQuit.sort((a,b)=>a.i-b.i).forEach(q=>{if(!BY[q.c.id]){COURSES.splice(Math.min(q.i,COURSES.length),0,q.c);BY[q.c.id]=q.c;}});ntQuit=[];
+  COURSES.forEach(x=>{if(x.nt0){Object.assign(x,x.nt0);delete x.nt0;}});
+  if(ntFX&&ntFX.fx===FX){FX.el=ntFX.el;Object.assign(FX.n,ntFX.n);}
+  ntFX=null;
+  if(!rs.length){Object.keys(DEPTH).forEach(k=>delete DEPTH[k]);return;}
+  if(fxOn)ntFX={fx:FX,el:(FX.el||[]).slice(),n:{}};
+  const guarda=x=>{if(!x.nt0)x.nt0={n:x.n,corto:x.corto,cr:x.cr,req:x.req,cod:x.cod,note:x.note};};
+  rs.forEach(r=>{
+    const x=BY[r.curso];if(!x)return;const on=act.includes(r.curso),cita=` (${r.f}.)`;guarda(x);
+    if(r.t==="cumple"){
+      if(on){ntDelta-=r.de.cr-x.cr;x.cr=r.de.cr;x.note=(x.note?x.note+" ":"")+`Cumplido con ${r.de.n} (${r.de.cr} cr): como la aprobaste antes de 2027, no llevas este curso.`+cita;}
+      else if(!micIngresante())x.note=(x.note?x.note+" ":"")+`Norma de transición: si aprobaste ${r.de.n} antes de 2027, no llevas este curso.`+cita;
+      x.ntCumple=r;
+    }else if(r.t==="reemplaza"){
+      if(on){const n0=x.n;ntDelta-=r.a.cr-x.cr;x.n=r.a.n;x.corto=r.a.corto||undefined;x.cr=r.a.cr;x.req=r.a.req.filter(i=>BY[i]);x.cod=undefined;
+        x.note=`Norma de transición: como no aprobaste ${n0} hasta 2026-II, llevas ${r.a.n} del Plan 2027.`+cita;}
+      else if(S.st[x.id]!=="a")x.note=(x.note?x.note+" ":"")+`Norma de transición: si no la apruebas en 2026-II, desde 2027 llevas ${r.a.n} en su lugar.`+cita;
+    }else{
+      if(on){
+        const i=COURSES.indexOf(x);ntQuit.push({i,c:x});COURSES.splice(i,1);delete BY[x.id];ntDelta+=x.cr;
+        COURSES.forEach(y=>{if(y.req.includes(x.id)){guarda(y);y.req=y.req.filter(q=>q!==x.id);if(r.dep)y.note=(y.note?y.note+" ":"")+r.dep;}});
+        if(fxOn&&FX.n[x.id]){const n=FX.n[x.id];ntFX.n[x.id]=n;FX.el=(FX.el||[]).concat([[n[0],n[1],n[2],n[3],x.ci]]);delete FX.n[x.id];}
+      }else if(S.st[x.id]!=="a")x.note=(x.note?x.note+" ":"")+"Norma de transición: si no la apruebas en 2026-II, deja de ser obligatoria y sus créditos pasan a electivos."+cita;
+    }
+  });
+  ELECT_REQ+=ntDelta;
+  Object.keys(DEPTH).forEach(k=>delete DEPTH[k]);
+}
+/* En el panel: «¿Aprobaste el curso anterior?» para las normas tipo «cumple». */
+function ntPanel(x){
+  const r=x&&x.ntCumple;if(!r||micIngresante())return "";
+  const on=S.cfg&&S.cfg.cumple&&S.cfg.cumple[x.id]&&S.st[x.id]==="a";
+  if(on)return `<p class="small">Cumplido con <b>${esc(r.de.n)}</b>. <button class="lnk small" type="button" data-ntc-off="${x.id}">Deshacer</button></p>`;
+  if(S.st[x.id]==="a")return "";
+  return `<div class="pbanner mini"><p><b>¿Aprobaste ${esc(r.de.n)} antes de 2027?</b> Entonces no llevas este curso: queda cumplido con ella.</p><div class="pb-act"><button class="btn" type="button" data-ntc="${x.id}">Sí, la aprobé</button></div></div>`;
+}
+function micBanner(){
+  const t=PLAN&&MIC_PLAN[PLAN.id];if(!curUser||!t||!S||!BY.mic2)return "";
+  if(t==="exime"){if(S.st.mic2!=="a"||Date.now()<FIS_FECHA||(S.cfg&&S.cfg.micAntes!=null)||micIngresante())return "";
+    return `<div class="pbanner"><p><b>¿Aprobaste Microeconomía II antes de 2027?</b> Si fue antes, no llevas Teoría de Juegos para la Economía: esos 3 créditos los completas con electivos.</p><div class="pb-act"><button class="btn" type="button" id="mic-si">Sí, antes de 2027</button><button class="btn ghost" type="button" id="mic-no">No, desde 2027</button></div></div>`;}
+  if(S.st.mic2==="a"||S.st.mic2==="c"||Date.now()>=MIC_LIMITE)return "";
+  const x=micSemProy();if(!x||semVal(x)<=semVal("2027-II"))return "";
+  return `<div class="pbanner"><p><b>Microeconomía II: apruébala hasta 2027-II.</b> Tu proyección la pone en ${esc(x)}. Si la llevas después, también tendrás que aprobar Teoría de Juegos para la Economía (3 créditos, que salen de tus electivos). Puedes fijarla antes en Proyección.</p></div>`;
 }
 /* Festejo pequeño al completar un ciclo: pasa pocas veces, así que sí merece un momento. */
 let cicloFull=null;
@@ -3227,7 +3355,7 @@ function cicloCheck(){
   cicloFull={key,set:full};
 }
 function render(){
-  fisSync();costMemo.clear();
+  fisSync();micSync();ntSync();costMemo.clear();
   const act=document.activeElement&&document.activeElement.id;
   if(curUser&&S&&S.prev&&S.prev.plan&&S.prev.plan!==S.plan){const o={...(S.otros||{})};if(!o[S.prev.plan])o[S.prev.plan]=S.prev.data;S.otros=o;delete S.prev;persist();}
   TABS=TABS_ALL.filter(t=>t[0]!=="comparar"||(planReady()&&hasPair()));
@@ -3596,6 +3724,9 @@ document.addEventListener("click",e=>{
   if(t.id==="m-more-b"){mMore=!mMore;const d=document.getElementById("m-more");if(d)d.hidden=!mMore;t.setAttribute("aria-expanded",mMore);const c=t.querySelector(".chev");if(c)c.textContent=mMore?"▴":"▾";return;}
   if(t.dataset.elnew!=null){if(elSlot===-1&&!focusId)closePanel();else openElSlot(-1);return;}
   if(t.id==="plan-go"){t.disabled=true;cambiarMalla(t.dataset.plan);return;}
+  if(t.dataset&&t.dataset.ntc){const id=t.dataset.ntc;S.cfg={...(S.cfg||{}),cumple:{...((S.cfg&&S.cfg.cumple)||{}),[id]:true}};S.st[id]="a";persist();render();mt("norma: cumple");return;}
+  if(t.dataset&&t.dataset.ntcOff){const id=t.dataset.ntcOff,c={...((S.cfg&&S.cfg.cumple)||{})};delete c[id];S.cfg={...(S.cfg||{}),cumple:c};delete S.st[id];persist();render();return;}
+  if(t.id==="mic-si"||t.id==="mic-no"){S.cfg={...(S.cfg||{}),micAntes:t.id==="mic-si"};persist();render();showToast(t.id==="mic-si"?"Listo: no llevas Teoría de Juegos; esos 3 créditos van a electivos.":"Listo: Teoría de Juegos sigue en tu malla.",false);return;}
   if(t.id==="fis-si"||t.id==="fis-no"){S.cfg={...(S.cfg||{}),fisAntes:t.id==="fis-si"};persist();render();showToast(t.id==="fis-si"?"Listo: tu Física cuenta también como Sistemas Electrónicos.":"Listo: agregué Sistemas Electrónicos a tu malla.",false);return;}
   if(t.dataset.vm){const k=t.dataset.vm,w=t.closest(".vm,.mas"),on=!vmOn.has(k);if(on)vmOn.add(k);else vmOn.delete(k);
     if(w&&w.classList.contains("mas")){const x=w.querySelector(".mas-x");if(x)x.hidden=!on;if(!t.dataset.lab)t.dataset.lab=t.textContent;t.textContent=on?"Ver menos":(t.dataset.lab==="Ver menos"?"Ver más":t.dataset.lab);}
